@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { celebrate } from 'celebrate';
+import { fileURLToPath } from 'node:url';
 
 import {
   loginUser,
@@ -17,6 +18,12 @@ import {
 } from '../validations/authValidation.js';
 
 const authRoutes = Router();
+const resetPage = fileURLToPath(new URL('../pages/reset-password.html', import.meta.url));
+
+authRoutes.get('/reset-password', (req, res) => {
+  res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  res.sendFile(resetPage);
+});
 
 authRoutes.post('/auth/register', celebrate(registerUserSchema), registerUser);
 authRoutes.post('/auth/login', celebrate(loginUserSchema), loginUser);
