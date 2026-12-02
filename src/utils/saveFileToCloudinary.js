@@ -12,7 +12,13 @@ export const saveFileToCloudinary = (buffer, userId) => {
 
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { resource_type: 'image', public_id: `avatars/${userId}`, overwrite: true },
+      {
+        resource_type: 'image',
+        folder: 'avatars',
+        public_id: String(userId),
+        unique_filename: false,
+        overwrite: true,
+      },
       (error, result) => {
         if (error) {
           reject(error);

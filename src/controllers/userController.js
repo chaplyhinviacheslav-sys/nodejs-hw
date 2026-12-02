@@ -1,5 +1,6 @@
 import createHttpError from 'http-errors';
 
+import { User } from '../models/user.js';
 import { saveFileToCloudinary } from '../utils/saveFileToCloudinary.js';
 
 export const updateUserAvatar = async (req, res) => {
@@ -16,8 +17,15 @@ export const updateUserAvatar = async (req, res) => {
     throw createHttpError(500, 'Failed to upload avatar');
   }
 
-  user.avatar = uploadedImage.secure_url;
-  await user.save();
+  const updatedUser = await User.findByIdAndUpdate(
+    user._id,
+    { avatar: uploadedImage.secure_url },
+    { returnDocument: 'after' },
+  );
 
-  res.status(200).json({ url: user.avatar });
+  if (!updatedUser) {
+    throw createHttpError(404, 'User not found');
+  }
+
+  res.status(200).json({ url: updatedUser.avatar });
 };
